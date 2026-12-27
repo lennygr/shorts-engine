@@ -1,0 +1,55 @@
+name: video
+on:
+  push:
+    branches: ['progetto/**']
+    paths: ['ordine.json']
+permissions:
+  contents: write
+concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    outputs: { modo: '${{ steps.o.outputs.modo }}', progetto: '${{ steps.o.outputs.progetto }}', args: '${{ steps.o.outputs.args }}', fps: '${{ steps.o.outputs.fps }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: o
+        run: |
+          jq -r '"modo=\(.modo)","progetto=\(.progetto)","args=\(.larghezza) \(.altezza) \(.campioni) \(.fps)","fps=\(.fps)"' ordine.json >> "$GITHUB_OUTPUT"
+          jq -re .progetto ordine.json | grep -Eq '^[a-z0-9-]+$'
+  render:
+    needs: leggi
+    if: needs.leggi.outputs.modo == 'bozza' || needs.leggi.outputs.modo == 'finale'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { parte: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] } }
+    env: { P: '${{ needs.leggi.outputs.progetto }}', ARGS: '${{ needs.leggi.outputs.args }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6
+          pip install -q bpy==5.3.1 || pip install -q bpy==5.3.1 --extra-index-url https://download.blender.org/pypi/
+      - run: python motore/render.py "progetti/$P" $ARGS ${{ matrix.parte }} 20 fotogrammi
+      - uses: actions/upload-artifact@v4
+        with: { name: 'f-${{ matrix.parte }}', path: fotogrammi, retention-days: 1, compression-level: 0 }
+  monta:
+    needs: [leggi, render]
+    runs-on: ubuntu-latest
+    env: { P: '${{ needs.leggi.outputs.progetto }}', M: '${{ needs.leggi.outputs.modo }}', FPS: '${{ needs.leggi.outputs.fps }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: fotogrammi, merge-multiple: true }
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && pip install -q opencv-python-headless pillow numpy
+          mkdir esce && python3 motore/scritte.py "progetti/$P" fotogrammi "$FPS" "esce/$P-$M.mp4"
+          cd esce && git init -q -b u && git config user.name shorts-engine && git config user.email actions@users.noreply.github.com
+          git add . && git commit -qm "$P $M" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "u:uscita/$P"
+  pulizia:
+    needs: leggi
+    if: needs.leggi.outputs.modo == 'pulizia'
+    runs-on: ubuntu-latest
+    env: { P: '${{ needs.leggi.outputs.progetto }}', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - run: for r in "uscita/$P" "progetto/$P"; do gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$r" || true; done
