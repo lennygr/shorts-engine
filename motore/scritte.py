@@ -39,11 +39,11 @@ if __name__=='__main__':
     K=[]
     for q in json.load(open(p+'/dati.json')): a=D[q['f']]['da']+q.get('d',.15); K.append((a,min(a+2.6,D[q['f']]['a']+.15),lastra([(q['g'],138,(255,196,96),700)]+([(q['p'],50,(255,246,230),600)] if q['p'] else []))[0]))
     F=sorted(glob.glob(src+'/*.png')); of=max(24,int(fs)); N=int(T['durata']*of)
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(of),'-i','-','-i',p+'/audio.m4a','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','copy','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(of),'-i','-','-i',p+'/audio.m4a','-c:v','libx264','-preset','slow','-crf','17','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p','-c:a','copy','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
     last=-1
     for i in range(N):
         t=i/of; j=min(len(F)-1,int(t*fs+1e-6))
-        if j!=last: b=cv2.cvtColor(cv2.imread(F[j]),cv2.COLOR_BGR2RGB); b=cv2.resize(b,(W,H),interpolation=cv2.INTER_CUBIC); last=j
+        if j!=last: b=cv2.cvtColor(cv2.imread(F[j]),cv2.COLOR_BGR2RGB); b=cv2.resize(b,(W,H),interpolation=cv2.INTER_CUBIC) if b.shape[1]!=W else b; b=cv2.addWeighted(b,1.35,cv2.GaussianBlur(b,(0,0),1.1),-.35,0); last=j
         fr=b.copy()
         for a,e,im in K:
             if a<=t<e: k=min(1,(t-a)/.22); k=1-(1-k)**3; sopra(fr,im,250+(1-k)*22,min(k,(e-t)/.18,1))

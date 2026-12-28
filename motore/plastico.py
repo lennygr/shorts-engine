@@ -262,7 +262,7 @@ def area(n,loc,tgt,size,e,c):
     l=bpy.data.lights.new(n,'AREA'); l.size=size; l.energy=e; l.color=c; o=bpy.data.objects.new(n,l); COL.objects.link(o); o.location=loc; o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
 LL=area('lampada',(-3.4,2.8,6.2),(-.3,.2,0),.8,820,(1,.72,.45)); LF=area('finestra',(7,12,8),(0,0,0),6,1700,(.50,.67,1)); LR=area('riempimento',(3,-11,8),(0,0,0),7,420,(1,.84,.70))
 LL.visible_glossy=False; LF.visible_glossy=False
-W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(.05,.065,.09,1); W.node_tree.nodes['Background'].inputs[1].default_value=.55
+W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(.05,.065,.09,1); W.node_tree.nodes['Background'].inputs[1].default_value=.80
 # ---------- oggetti di scena a gruppi: compaiono solo se richiesti
 GR={}
 def grp(n,*o): GR.setdefault(n,[]).extend(o)
@@ -339,4 +339,4 @@ def look(loc,tgt,lens,focus,ap,roll=0):
     co.location=loc; q=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y'); co.rotation_euler=(q.to_matrix()@Matrix.Rotation(roll,3,'Z')).to_euler(); cam.lens=lens; cam.dof.focus_distance=(Vector(focus)-Vector(loc)).length; cam.dof.aperture_fstop=lens/1000/(2*ap)
 def setup(w,h,sm):
     S.render.engine='CYCLES'; S.render.resolution_x=w; S.render.resolution_y=h; c=S.cycles; c.samples=sm; c.use_adaptive_sampling=True; c.adaptive_threshold=.05; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=6; c.diffuse_bounces=3; c.glossy_bounces=3; c.sample_clamp_indirect=4; c.caustics_reflective=False; c.caustics_refractive=False; S.render.use_persistent_data=True
-    S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.6; S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGB'
+    S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.72; S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='RGB'
