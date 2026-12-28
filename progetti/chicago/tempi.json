@@ -1,0 +1,77 @@
+{
+ "durata": 63.617,
+ "frasi": [
+  {
+   "id": "gancio",
+   "t": "In 1860, six hundred men lifted a row of buildings. And the shops inside stayed open.",
+   "da": 0.1,
+   "a": 6.97
+  },
+  {
+   "id": "basso",
+   "t": "Chicago had a problem. It was built too low.",
+   "da": 7.189,
+   "a": 9.723
+  },
+  {
+   "id": "colera",
+   "t": "Rain and sewage had nowhere to go. In 1854, cholera killed about six percent of the city.",
+   "da": 9.903,
+   "a": 16.983
+  },
+  {
+   "id": "pendenza",
+   "t": "The city needed sewers. But sewers need a slope, and there was no room below.",
+   "da": 17.263,
+   "a": 21.5
+  },
+  {
+   "id": "decisione",
+   "t": "So they made a wild decision. Raise the streets. And then, raise the buildings.",
+   "da": 21.72,
+   "a": 26.337
+  },
+  {
+   "id": "lake",
+   "t": "Lake Street. Four and five story buildings. Thirty-five thousand tons.",
+   "da": 26.657,
+   "a": 30.845
+  },
+  {
+   "id": "martinetti",
+   "t": "Underneath, six thousand jackscrews. Ten for each man. That's almost six tons on every screw.",
+   "da": 31.045,
+   "a": 37.016
+  },
+  {
+   "id": "salita",
+   "t": "The men turn them a little at a time. And in five days, the whole row rises four feet, eight inches.",
+   "da": 37.216,
+   "a": 43.065
+  },
+  {
+   "id": "folla",
+   "t": "On the last day, crowds walked underneath, down at the old street level, between the screws.",
+   "da": 43.345,
+   "a": 48.413
+  },
+  {
+   "id": "hotel",
+   "t": "A year later, they lifted a six-story hotel. The guests stayed inside. Most of them never noticed.",
+   "da": 48.633,
+   "a": 54.671
+  },
+  {
+   "id": "rulli",
+   "t": "And the wooden houses? They just rolled them away. One traveler met nine of them in a single day.",
+   "da": 54.921,
+   "a": 60.401
+  },
+  {
+   "id": "fine",
+   "t": "They couldn't lower the lake. So they raised the city.",
+   "da": 60.651,
+   "a": 63.117
+  }
+ ]
+}

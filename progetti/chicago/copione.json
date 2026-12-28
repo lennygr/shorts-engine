@@ -1,0 +1,67 @@
+{
+ "titolo": "They Lifted a City While People Were Shopping",
+ "voce": "af_bella",
+ "velocita": 1.06,
+ "frasi": [
+  {
+   "id": "gancio",
+   "t": "In 1860, six hundred men lifted a row of buildings. And the shops inside stayed open.",
+   "p": 0.22
+  },
+  {
+   "id": "basso",
+   "t": "Chicago had a problem. It was built too low.",
+   "p": 0.18
+  },
+  {
+   "id": "colera",
+   "t": "Rain and sewage had nowhere to go. In 1854, cholera killed about six percent of the city.",
+   "p": 0.28
+  },
+  {
+   "id": "pendenza",
+   "t": "The city needed sewers. But sewers need a slope, and there was no room below.",
+   "p": 0.22
+  },
+  {
+   "id": "decisione",
+   "t": "So they made a wild decision. Raise the streets. And then, raise the buildings.",
+   "p": 0.32
+  },
+  {
+   "id": "lake",
+   "t": "Lake Street. Four and five story buildings. Thirty-five thousand tons.",
+   "p": 0.2
+  },
+  {
+   "id": "martinetti",
+   "t": "Underneath, six thousand jackscrews. Ten for each man. That's almost six tons on every screw.",
+   "p": 0.2
+  },
+  {
+   "id": "salita",
+   "t": "The men turn them a little at a time. And in five days, the whole row rises four feet, eight inches.",
+   "p": 0.28
+  },
+  {
+   "id": "folla",
+   "t": "On the last day, crowds walked underneath, down at the old street level, between the screws.",
+   "p": 0.22
+  },
+  {
+   "id": "hotel",
+   "t": "A year later, they lifted a six-story hotel. The guests stayed inside. Most of them never noticed.",
+   "p": 0.25
+  },
+  {
+   "id": "rulli",
+   "t": "And the wooden houses? They just rolled them away. One traveler met nine of them in a single day.",
+   "p": 0.25
+  },
+  {
+   "id": "fine",
+   "t": "They couldn't lower the lake. So they raised the city.",
+   "p": 0.5
+  }
+ ]
+}
