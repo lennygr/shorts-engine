@@ -5,6 +5,7 @@ def tx_(s,size,loc,rot,mt,ex=.004):
     c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.extrude=ex; c.align_x='CENTER'; c.align_y='CENTER'; c.materials.append(M[mt]); o=bpy.data.objects.new('t',c); COL.objects.link(o); o.location=loc; o.rotation_euler=rot; return o
 M['skin']=mat('legno chiaro',(.55,.36,.21),.5); M['dirt']=mat('terra',(.115,.075,.045),.95,bump=.8,bscale=22,var=.45); M['shop']=mat('vetrina',(1,.62,.27),.4,emit=1.5); M['gold']=mat('monete',(.85,.60,.22),.24,1)
 M['fogna']=mat('acqua sporca',(.030,.032,.018),.06,coat=1,bump=.25,bscale=9); M['ocra']=mat('assito ocra',(.50,.33,.13),.65); M['azz']=mat('assito azzurro',(.17,.27,.31),.65); M['ros']=mat('assito rosso',(.33,.075,.05),.65); M['white']=mat('calce',(.68,.64,.56),.65); M['tubo']=mat('ghisa',(.13,.145,.15),.45,.6)
+M['insegna']=mat('insegna',(1,.78,.42),.4,emit=1.6)
 GR={}
 def grp(n,*o): GR.setdefault(n,[]).extend(o)
 # ---- palazzo con facciata curata; Boxes condivisi per gruppo
@@ -68,7 +69,7 @@ JX=np.linspace(X0+.14,XF-.14,24); JY=[.08,.36,.64,.92,1.20,1.48,1.76,2.04]
 b0=Boxes()
 for x in JX:
     for y in JY: b0.add((x,y,-.212),(.15,.15,.018)); b0.add((x,y,-.196),(.10,.10,.018))
-b0.obj('basi','plank',.002,1)
+BAS=b0.obj('basi','plank',.002,1); TAPPO=box('terreno intatto','walk',(0,1.065,-.13),(6.92,2.99,.27),.002,seg=1)
 def giro(pts,n=14): 
     v=[(r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n),z) for r,z in pts for i in range(n)]; f=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(pts)-1) for i in range(n)]; return v,f
 v,f=giro([(0,-.187),(.043,-.187),(.043,-.175),(.026,-.160),(.022,-.128),(.030,-.124),(.030,-.114),(.016,-.114)]); mc=bpy.data.meshes.new('chiocciola'); mc.from_pydata(v,[],f); mc.materials.append(M['iron']); mc.shade_smooth()
@@ -128,7 +129,7 @@ posa(g)
 # strada che sale: lastra che copre le porte dell'isolato a sinistra
 STR=box('strada nuova','street',(-2.70,-2.0,-.32),(3.0,3.2,.62),.006,seg=1)
 # hotel di sei piani
-HOT=emp('hotel'); g=nuovo(); palazzo(g,2.75,-2.55,2.1,1.55,1.95,6,True); posa(g,HOT); q=tx_('HOTEL',.14,(2.75,-3.345,.375),(math.pi/2,0,0),'gold'); q.parent=HOT
+HOT=emp('hotel'); g=nuovo(); palazzo(g,2.75,-2.55,2.1,1.55,1.95,6,True); posa(g,HOT); q=tx_('HOTEL',.17,(2.75,-3.375,.385),(math.pi/2,0,0),'insegna',.008); q.parent=HOT
 hb=Boxes()
 for x in np.linspace(1.8,3.7,12): hb.add((x,-2.55,-.05),(.07,1.5,.09))
 q=hb.obj('travi hotel','plank',.003,1); q.parent=HOT
@@ -160,15 +161,21 @@ grp('sezione',b('terra','dirt',(0,0,.62),(3.0,.8,.50)),b('falda','water',(0,0,.2
 t=cyl('tubo','tubo',.085,2.75,(D0[0]-1.25,D0[1]-.41,Z+.80),(0,math.pi/2+.20,0),24); grp('sezione',t)
 for i in range(4): grp('sezione',cyl('giunto','tubo',.105,.08,(D0[0]-1.0+.62*i,D0[1]-.41,Z+.80-(.25+.62*i)*math.tan(.20)),(0,math.pi/2+.20,0),24))
 g=nuovo(); hs=emp('casetta sezione'); palazzo(g,0,0,.8,.6,.95,3,True); r_=posa(g,hs); hs.location=(D0[0]-.75,D0[1]+.05,Z+.90); grp('sezione',*r_); g=nuovo(); hs2=emp('casetta 2'); palazzo(g,0,0,.7,.6,.72,2,True); r_=posa(g,hs2); hs2.location=(D0[0]+.45,D0[1]+.05,Z+.90); grp('sezione',*r_)
+# luce dedicata alla sezione
+LS=area('sezione',(D0[0]+1.2,D0[1]-3.2,Z+2.6),(D0[0],D0[1],Z+.5),1.2,95,(1,.86,.70)); LS.visible_glossy=False; grp('sezione',LS)
 # righello
 RG_=[box('riga','gold',(3.36,-.10,.33),(.07,.016,.70),.003)]
 for i in range(15): RG_.append(box('tacca','dark',(3.36-(.0 if i%5==0 else .012),-.110,-.00+.0305*i*1.0),(.066 if i%5==0 else .036,.004,.0035)))
 grp('riga',*RG_); IND=box('indice','red',(3.27,-.112,0),(.13,.012,.012),.002); grp('riga',IND); IND.parent=FILA
 SALTO=.142   # 4 piedi e 8 pollici
-def scena(t=0,su=0,gruppi=('gente',),strada=0,fogna=0,buio=0,hotel=0,case=0,giri=None):
+def scena(t=0,su=0,gruppi=('gente',),strada=0,fogna=0,buio=0,hotel=0,case=0,giri=None,prima=False):
     """su: 0..1 altezza della fila; strada: 0..1 livello nuovo; fogna 0..1; buio 0..1; hotel 0..1; case: avanzamento"""
     for n,os_ in GR.items():
         for o in os_: o.hide_render=n not in gruppi
+    TAPPO.hide_render=not prima; BAS.hide_render=prima
+    for o in PS: o.hide_render=prima
+    for o in LAN: o.hide_render=prima
+    for o,d in JK: o.hide_render=prima
     z=SALTO*su; FILA.location.z=z
     for o,d in JK: o.location.z=-.095+z; o.rotation_euler.z=d+(giri if giri is not None else su*34)
     for i,e in enumerate(OP): e.rotation_euler=(0,.10*math.sin(t*5+i*1.7),.5*math.sin(t*5+i*1.7))
