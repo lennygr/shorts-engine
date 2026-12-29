@@ -32,3 +32,16 @@ class Traccia:
         v,_=sf.read(s.P+'/voce.wav'); v=resample_poly(v,2,1); v=np.concatenate([v,np.zeros(n)])[:n]; v=v-lp(v,75); env=lp(np.abs(v),4); env=np.clip(env/(np.percentile(env,90)+1e-9),0,1)
         x=v[:,None]*.95+mu*musica*(1-.52*env)[:,None]+s.FX*effetti*(1-.42*env)[:,None]; x*=np.minimum(1,(s.D-np.arange(n)/SR)/.25)[:,None]
         sf.write('/tmp/mix.wav',np.tanh(x*1.05)*.95,SR); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/mix.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9','-ar','48000','-c:a','aac','-b:a','192k',s.P+'/audio.m4a'],check=True)
+def fischio(d,f=311): # fischio a vapore: accordo con soffio
+    t=tt(d); g=1-.10*np.exp(-t*9)-.06*np.clip((t-d+.35)/.35,0,1); x=sum(np.sin(2*np.pi*np.cumsum(f*r*g*(1+.004*np.sin(2*np.pi*5.5*t+r)))/SR)*a for r,a in((1,1),(1.25,.8),(1.5,.7),(2,.35),(2.5,.2)))+.5*bp(nz(d),f*2,f*9); return nm(x)*np.minimum(1,t/.09)*np.minimum(1,(d-t)/.22)
+def sbuffo(d=.24,f=420): t=tt(d); return nm(bp(nz(d),f*.4,f*4)+1.5*lp(nz(d),170))*np.minimum(1,t/.012)*np.exp(-t*13)
+def corsa(d,p0,p1): # sbuffi che accelerano: p0,p1 colpi al secondo
+    x=np.zeros(int((d+.3)*SR)); t=0;i=0
+    while t<d: s=sbuffo(.24,380+60*(i%4))*(1 if i%4==0 else .7); k=int(t*SR); s=s[:len(x)-k]; x[k:k+len(s)]+=s; t+=1/(p0+(p1-p0)*t/d); i+=1
+    return nm(x)
+def schianto(d=1.6): # lamiere e legno
+    t=tt(d); x=1.2*boom(d,48)+nm(bp(nz(d),180,2600))*np.exp(-t*5)*.9
+    for i in range(26): k=int(rng.uniform(0,.7)**1.6*SR); q=(ping(rng.uniform(260,1500),.5) if i%2 else legno(rng.uniform(140,420)))*rng.uniform(.15,.5); q=q[:len(x)-k]; x[k:k+len(q)]+=q
+    return nm(x)
+def esplosione(d=3.2): t=tt(d); x=np.cumsum(nz(d))*.02; x=lp(x-lp(x,22),240); return nm(np.tanh(2.2*(1.3*boom(d,40)+nm(lp(nz(d),2400))*np.exp(-t*6)+nm(x)*np.exp(-t*1.3))))
+def urla(d): t=tt(d); return nm(sum(bp(nz(d),f,f*1.2)*(1+.9*np.sin(2*np.pi*r*t+f)) for f,r in((520,3.1),(780,4.3),(1050,5.2),(1500,6.1))))*np.minimum(1,t/.15)*np.minimum(1,(d-t)/.6)
