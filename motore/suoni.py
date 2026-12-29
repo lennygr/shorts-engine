@@ -31,7 +31,7 @@ class Traccia:
         n=s.n; mu,_=sf.read('/tmp/m.wav'); mu=np.vstack([mu,np.zeros((n,2))])[:n]; mu/=np.abs(mu).max()
         v,_=sf.read(s.P+'/voce.wav'); v=resample_poly(v,2,1); v=np.concatenate([v,np.zeros(n)])[:n]; v=v-lp(v,75); env=lp(np.abs(v),4); env=np.clip(env/(np.percentile(env,90)+1e-9),0,1)
         x=v[:,None]*.95+mu*musica*(1-.52*env)[:,None]+s.FX*effetti*(1-.42*env)[:,None]; x*=np.minimum(1,(s.D-np.arange(n)/SR)/.25)[:,None]
-        sf.write('/tmp/mix.wav',np.tanh(x*1.05)*.95,SR); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/mix.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9','-ar','48000','-c:a','aac','-b:a','192k',s.P+'/audio.m4a'],check=True)
+        sf.write('/tmp/mix.wav',np.tanh(x*1.05)*.95,SR); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/mix.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=.78:attack=2:release=60:level=false','-ar','48000','-c:a','aac','-b:a','192k',s.P+'/audio.m4a'],check=True)
 def fischio(d,f=311): # fischio a vapore: accordo con soffio
     t=tt(d); g=1-.10*np.exp(-t*9)-.06*np.clip((t-d+.35)/.35,0,1); x=sum(np.sin(2*np.pi*np.cumsum(f*r*g*(1+.004*np.sin(2*np.pi*5.5*t+r)))/SR)*a for r,a in((1,1),(1.25,.8),(1.5,.7),(2,.35),(2.5,.2)))+.5*bp(nz(d),f*2,f*9); return nm(x)*np.minimum(1,t/.09)*np.minimum(1,(d-t)/.22)
 def sbuffo(d=.24,f=420): t=tt(d); return nm(bp(nz(d),f*.4,f*4)+1.5*lp(nz(d),170))*np.minimum(1,t/.012)*np.exp(-t*13)

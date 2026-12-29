@@ -15,6 +15,7 @@ if __name__=='__main__':
     from kokoro_onnx import Kokoro
     p=sys.argv[1]; fissi='fissi' in sys.argv; k=os.environ.get('KOKORO','.'); c=json.load(open(f'{p}/copione.json')); K=Kokoro(f'{k}/kokoro-v1.0.onnx',f'{k}/voices-v1.0.bin'); SR=24000
     def frase(t,v):
+        for x,y in c.get('pronuncia',{}).items(): t=t.replace(x,y)   # nomi propri: grafia solo per la voce
         a,_=K.create(dire(t),voice=c['voce'],speed=v,lang='en-us'); on=np.where(np.abs(a)>.012)[0]; a=a[max(0,on[0]-240):on[-1]+900].astype('f4'); n=min(400,len(a)); a[-n:]*=np.linspace(1,0,n); return a
     if fissi:
         J=json.load(open(f'{p}/tempi.json')); w=np.zeros(int((J['durata']+.1)*SR),'f4')
