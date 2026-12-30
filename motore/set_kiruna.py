@@ -225,3 +225,50 @@ def scena(t=0,gruppi=('paese','alberi','monte','lampioni'),neve=0,largo=1,chiesa
         for o,p,v in FI: o.location=(centro[0]+p[0]*4+.15*math.sin(t*.8+p[1]*9),centro[1]+p[1]*4,centro[2]+2.2*(1-(((p[2]+1)/2+t*.16*v)%1)*2))
     em.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.6*(1-.85*sera)
     LC.location.x=(chiesa[0] if chiesa else 0)-.6; LL.data.energy=1500*(1-.74*sera); LF.data.energy=2100*(1-.52*sera); LR.data.energy=560*(1-.70*sera); LL.data.color=(1,.76-.14*sera,.52-.18*sera); LF.data.color=(.50,.67,1) if neve<.5 else (.45,.62,1)
+# ======== aggiunte: ingegnere del coro, sacerdotessa, interno con organo, dipinto e coro
+add('gilet','giubbino arancio',(.95,.26,.02),.55,emit=.05); add('riflett','fasce riflettenti',(.80,.82,.70),.35,emit=.25); add('casco','casco bianco',(.86,.86,.84),.25,coat=.8); add('tunica','tunica blu',(.025,.06,.22),.7); add('mogano','legno interno',(.20,.075,.030),.45,bump=.25,bscale=14,var=.3); add('stagno','canne d organo',(.78,.74,.64),.34,.55); add('cielod','cielo dipinto',(.55,.62,.55),.8,var=.25,bscale=3); add('prado','prato dipinto',(.20,.26,.07),.85,var=.45,bscale=7); add('chiomad','alberi dipinti',(.11,.17,.05),.85,var=.4,bscale=9); add('fiamma','fiamme',(1,.60,.20),.5,emit=12)
+def casco_(k,z=.160): k.lat([(1e-4,0),(.036,0),(.037,.004),(.027,.006),(.0265,.014),(.021,.027),(.010,.034),(1e-4,.035)],'casco',(0,0,z),n=20); k.box((0,0,z+.030),(.040,.006,.010),'casco')
+def corpo_ing(k,elm=True):
+    k.lat([(1e-4,0),(.025,0),(.027,.012),(.026,.050)],'blue',n=18); k.lat([(.028,.048),(.031,.052),(.028,.095),(.013,.116),(1e-4,.117)],'gilet',n=18); [k.lat([(.0312-.0012*i,z),(.0318-.0012*i,z+.004),(.0308-.0012*i,z+.008)],'riflett',n=18) for i,z in enumerate((.060,.078))]; k.palla((0,0,.141),.0235,'skin',n=16); k.palla((.0232,0,.139),.0045,'skin',n=8); [k.palla((.0205,s*.0085,.1455),.0025,'dark',n=8) for s in(1,-1)]
+    if elm: casco_(k)
+    else: k.lat([(1e-4,.024),(.018,.018),(.0245,.006),(.0235,-.002)],'plank',(-.002,0,.143),(0,-.35,0),16)
+ING=emp('ingegnere'); k=Mk(); corpo_ing(k); k.box((.0218,0,.1315),(.004,.013,.003),'dark'); k.asta((0,-.024,.104),(.030,-.040,.075),.0065,'gilet',8); k.obj('corpo ingegnere',ING); BIN=Mk().asta((0,0,0),(.004,.010,-.055),.0065,'gilet',8).palla((.004,.010,-.058),.0075,'skin',n=8).obj('braccio ingegnere',ING,(0,.024,.104)); ING.scale=(1.35,)*3; grp('ing',*tutti(ING))
+PRE=emp('sacerdotessa'); k=Mk(); k.lat([(1e-4,0),(.040,0),(.042,.010),(.024,.080),(.015,.112),(1e-4,.115)],'casco',n=20); k.box((.021,0,.068),(.010,.016,.085),'verdef',(0,-.26,0)); k.palla((0,0,.138),.0225,'skin',n=16); k.lat([(1e-4,.026),(.019,.019),(.0255,.004),(.0245,-.014),(.018,-.030)],'giallof',(-.004,0,.142),(0,-.28,0),16); [k.palla((.0200,s*.0085,.142),.0024,'dark',n=8) for s in(1,-1)]; k.palla((.0222,0,.136),.004,'skin',n=8); k.asta((0,-.022,.102),(.020,-.036,.060),.0085,'casco',8); k.obj('corpo sacerdotessa',PRE); BPR=Mk().asta((0,0,0),(.030,.012,.052),.0085,'casco',8).palla((.032,.013,.057),.0075,'skin',n=8).obj('braccio sacerdotessa',PRE,(0,.022,.104)); PRE.scale=(1.35,)*3; grp('prete',*tutti(PRE))
+# interno, sulla scrivania: aperto davanti
+I0=(3.4,-7.0); INT=emp('interno'); INT.location=(I0[0],I0[1],Z); k=Mk(); k.box((0,0,.03),(3.0,1.9,.06),'mogano'); k.box((0,.95,1.35),(3.0,.06,2.7),'mogano'); [k.box((s*1.5,0,1.35),(.06,1.9,2.7),'mogano') for s in(1,-1)]; [k.box((x,.905,1.35),(.05,.05,2.7),'plank') for x in np.linspace(-1.45,1.45,9)]; k.box((0,.88,.98),(3.0,.10,.07),'gold')
+for i in range(5): z=2.25+.12*i; k.asta((-1.5,.85-.35*i,2.05),(0,.85-.35*i,2.95),.035,'plank'); k.asta((1.5,.85-.35*i,2.05),(0,.85-.35*i,2.95),.035,'plank')
+def lanc(x,z,w,h): k.add([(x-w/2,.915,z),(x+w/2,.915,z),(x+w/2,.915,z+h*.75),(x,.915,z+h),(x-w/2,.915,z+h*.75)],[(0,1,2,3,4)],'litk'); k.box((x,.910,z+h*.45),(.010,.006,h*.9),'plank'); [k.box((x,.910,z+h*q),(w,.006,.008),'plank') for q in(.25,.5,.75)]
+[lanc(s*1.28,1.15,.26,.95) for s in(1,-1)]; k.obj('stanza chiesa',INT)
+k=Mk(); k.box((0,.72,.30),(2.0,.34,.50),'mogano'); [k.box((-.75+.5*i,.545,.30),(.42,.012,.36),'plank') for i in range(4)]; k.box((0,.72,.56),(2.06,.38,.035),'gold'); n=0
+for r_,(y,dz) in enumerate(((.66,0),(.76,.10),(.86,.20))):
+    for i in range(37):
+        x=-.96+.0533*i+(.026 if r_==1 else 0); h=.42+.62*abs(math.cos(x*math.pi*1.02))**.8*(1 if abs(x)>.02 else 1)+dz; 
+        if abs(x)<.50 and r_<3: h=min(h,.20+.10*r_)   # al centro resta spazio per il dipinto
+        k.cil(.021,h,'stagno',(x,y,.575),n=12); r_==0 and h>.3 and k.box((x,y-.0205,.655),(.020,.004,.026),'dark'); n+=1
+k.obj('organo',INT)
+QD=emp('dipinto'); QD.parent=INT; QD.location=(0,.80,1.42); k=Mk(); k.box((0,.02,0),(1.02,.03,.92),'cielod'); k.box((0,.0,-.30),(1.02,.03,.32),'prado'); 
+for x,z,r in((-.36,.05,.17),(-.20,-.03,.12),(.33,.10,.19),(.18,-.02,.11),(.44,-.03,.12)): k.asta((x,-.012,-.18),(x,-.012,z),.012,'plank'); k.palla((x,-.004,z),r,'chiomad',(1,.10,1.1),n=18)
+k.lat([(1e-4,0),(.075,0)],'fiamma',(0,.002,.24),(pi2,0,0),24); [k.box((0,-.01,s*.475),(1.12,.05,.055),'gold') for s in(1,-1)]; [k.box((s*.535,-.01,0),(.055,.05,1.0),'gold') for s in(1,-1)]; k.obj('quadro',QD)
+k=Mk(); [k.box((0,.30-.28*i,.085+.075*(1-i)),(2.3,.27,.05+.15*(1-i)),'plank') for i in range(2)]; k.obj('gradini',INT)
+k=Mk()
+for s in(1,-1): k.asta((s*1.18,.05,.06),(s*1.18,.05,.62),.014,'gold'); k.box((s*1.18,.05,.62),(.24,.03,.016),'gold'); [(k.cil(.011,.085,'casco',(s*1.18+x,.05,.628),n=10),k.palla((s*1.18+x,.05,.735),.010,'fiamma',(1,1,1.7),n=8)) for x in(-.10,0,.10)]
+k.obj('candele',INT); grp('interno',*tutti(INT))
+CO_=[]; k=None
+for m_ in range(3):
+    k=Mk(); k.lat([(1e-4,0),(.036,0),(.038,.01),(.025,.085),(.014,.114),(1e-4,.116)],'tunica',n=18); k.lat([(.016,.104),(.024,.100),(.020,.112)],'casco',n=18); k.palla((0,0,.139),.0225,'skin',n=16); k.lat([(1e-4,.025),(.019,.019),(.0248,.004),((.0245,-.020) if m_==1 else (.0238,.0))],('plank','giallof','dark')[m_],(-.003,0,.143),(0,-.30,0),16); [k.palla((.0200,s*.0085,.1435),.0024,'dark',n=8) for s in(1,-1)]; k.palla((.0215,0,.1295),.0050,'dark',(.5,1,1.25),n=10); k.box((.036,0,.082),(.006,.040,.028),'red',(0,-.45,0)); [k.asta((0,s*.022,.098),(.034,s*.018,.078),.0065,'tunica',8) for s in(1,-1)]; CO_.append(k.mesh('corista'))
+COR=[]
+for r_,(n,y,z) in enumerate(((8,.30,.260),(7,.02,.112))):
+    for i in range(n):
+        x=(i-(n-1)/2)*.235
+        if r_==1 and i==3: continue
+        COR.append((ist(CO_[(i*2+r_)%3],(x,y,z),(0,0,-pi2),2.05,INT),R.uniform(0,6),z))
+INC=emp('ingegnere nel coro'); INC.parent=INT; INC.location=(0,.02,.112); INC.rotation_euler.z=-pi2; INC.scale=(2.05,)*3; k=Mk(); corpo_ing(k,False); k.palla((.0215,0,.1300),.0050,'dark',(.5,1,1.25),n=10); k.box((.036,0,.082),(.006,.040,.028),'red',(0,-.45,0)); [k.asta((0,s*.024,.100),(.034,s*.018,.078),.0065,'gilet',8) for s in(1,-1)]; k.obj('ingegnere cantore',INC); COR.append((INC,1.0,.112)); k=Mk(); casco_(k,0); ek=k.obj('casco a terra',INT,(.17,-.20,.065)); ek.scale=(2.05,)*3
+grp('coro',*[o for o,_,_ in COR if o.type=='MESH'],*tutti(INC),ek)
+LI=area('luce interno',(I0[0]-1.0,I0[1]-2.6,Z+2.6),(I0[0],I0[1]+.3,Z+.8),1.0,85,(1,.80,.55)); LI.visible_glossy=False; LO=area('luce organo',(I0[0],I0[1]-.2,Z+2.75),(I0[0],I0[1]+.8,Z+1.3),.8,38,(1,.82,.58)); LO.visible_glossy=False; grp('interno',LI,LO)
+_scena=scena
+def scena(ing=None,guarda=0,braccio=0,prete=None,ruote=None,gioia=0,**s):
+    _scena(**s); t=s.get('t',0)
+    if ing is not None: ING.location=(ing[0],ing[1],.012+gioia*.07*abs(math.sin(t*6.5))+(.008*abs(math.sin(t*7)) if len(ing)>2 else 0)); ING.rotation_euler=(0,0,guarda); BIN.rotation_euler=(0,-2.5*braccio+.10*math.sin(t*5)*braccio,0)
+    if prete is not None: PRE.location=(prete[0],prete[1],.012); PRE.rotation_euler=(0,0,prete[2]); BPR.rotation_euler=(.20*math.sin(t*2.2),.25*math.sin(t*1.6),0)
+    if 'coro' in s.get('gruppi',()):
+        for o,p,z in COR: o.location.z=z+.010*abs(math.sin(t*1.9+p*.15)); o.rotation_euler=(.045*math.sin(t*1.9),.05*math.sin(t*1.9+p*.1),-pi2)
