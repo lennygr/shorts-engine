@@ -28,6 +28,6 @@ if __name__=='__main__':
     else:
         out=[np.zeros(int(.10*SR),'f4')]; t=.10; T=[]
         for f in c['frasi']:
-            a=frase(f['t'],c['velocita']); d=len(a)/SR; T.append(dict(id=f['id'],t=f['t'],da=round(t,3),a=round(t+d,3))); z=np.zeros(int(f['p']*SR),'f4'); out+=[a,z]; t+=d+len(z)/SR
+            a=frase(f['t'],f.get('v',c['velocita'])); d=len(a)/SR; T.append(dict(id=f['id'],t=f['t'],da=round(t,3),a=round(t+d,3))); z=np.zeros(int(f['p']*SR),'f4'); out+=[a,z]; t+=d+len(z)/SR
         w=np.concatenate(out); json.dump(dict(durata=round(t,3),frasi=T),open(f'{p}/tempi.json','w'),indent=1); print('durata',round(t,2)); [print(x['da'],x['a'],x['id']) for x in T]
     w*=.89/np.abs(w).max(); sf.write(f'{p}/voce.wav',w,SR)

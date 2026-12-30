@@ -15,14 +15,24 @@ def tonfo(): d=.4; t=tt(d); return nm(np.sin(2*np.pi*(95*t-70*t*t))*np.exp(-t*14
 def legno(f=420): d=.16; t=tt(d); return nm(np.sin(2*np.pi*f*t)*np.exp(-t*48)+.5*np.sin(2*np.pi*f*2.4*t)*np.exp(-t*70)+.35*nz(d)*np.exp(-t*220))
 def cigolio(d,f=520): t=tt(d); g=(np.sin(2*np.pi*np.cumsum(26+16*np.sin(2*np.pi*1.1*t))/SR)>.55); return nm(lp(bp(nz(d)*g,f,f*4.5),6000)+.4*np.sin(2*np.pi*np.cumsum(f*(1+.05*np.sin(2*np.pi*2.3*t)))/SR)*g)*np.sin(np.pi*t/d)**.6
 def folla(d): t=tt(d); x=sum(bp(nz(d),f,f*1.35)*(1+.8*lp(nz(d),4)*60) for f in(260,420,680,1150)); return nm(x)*np.minimum(1,t/.4)*np.minimum(1,(d-t)/.4)
+class Salta(float):   # istante di una frase assente nella versione corta: i suoni legati a lei vengono saltati
+    __add__=__radd__=lambda s,o:Salta(float(s)+float(o))
+    __sub__=lambda s,o:Salta(float(s)-float(o))
 class Traccia:
     def __init__(s,prog):
+        import sys
+        s.ordine=[f['id'] for f in json.load(open(prog+'/tempi.json'))['frasi']]; prog+='/corta' if 'corta' in sys.argv else ''
         s.P=prog; J=json.load(open(prog+'/tempi.json')); s.T={f['id']:f for f in J['frasi']}; s.durata=J['durata']; s.D=J['durata']+.3; s.n=int(s.D*SR); s.FX=np.zeros((s.n,2)); s.EV=[]
-    def da(s,i): return s.T[i]['da']
+    def da(s,i):
+        if i in s.T: return s.T[i]['da']
+        k=s.ordine.index(i); return Salta(next((s.T[j]['da'] for j in s.ordine[k:] if j in s.T),s.durata))
     def put(s,x,t,g=1,pan=0):
+        if isinstance(t,Salta): return
         i=int(max(0,t)*SR); x=x[:max(0,s.n-i)]; s.FX[i:i+len(x),0]+=x*g*np.sqrt((1-pan)/2)*1.4; s.FX[i:i+len(x),1]+=x*g*np.sqrt((1+pan)/2)*1.4
     def strumento(s,c,pg): s.EV.append((0,-1,c,pg,0))
-    def nota(s,c,p,t,d,v): s.EV+=[(t,1,c,int(p),int(v)),(t+d,0,c,int(p),0)]
+    def nota(s,c,p,t,d,v):
+        if isinstance(t,Salta) or d<=0: return
+        s.EV+=[(t,1,c,int(p),int(v)),(t+d,0,c,int(p),0)]
     def chiudi(s,musica=.33,effetti=.62):
         m=mido.MidiFile(ticks_per_beat=480); tr=mido.MidiTrack(); m.tracks.append(tr); pt=0
         for t,k,c,p,v in sorted(s.EV,key=lambda x:(x[0],x[1])):

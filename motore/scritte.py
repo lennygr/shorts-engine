@@ -37,16 +37,27 @@ if __name__=='__main__':
     p,src,fs,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),sys.argv[4]; T=json.load(open(p+'/tempi.json')); D={f['id']:f for f in T['frasi']}
     G=[(a,b,lastra([(x,88 if len(x)<16 else 78,(255,250,240),700)])[0]) for a,b,x in gruppi(T)]
     K=[]
-    for q in json.load(open(p+'/dati.json')): a=D[q['f']]['da']+q.get('d',.15); K.append((a,min(a+2.6,D[q['f']]['a']+.15),lastra([(q['g'],138,(255,196,96),700)]+([(q['p'],50,(255,246,230),600)] if q['p'] else []))[0]))
+    for q in json.load(open(p+'/dati.json')):
+        if q['f'] not in D: continue
+        a=D[q['f']]['da']+q.get('d',.15); K.append((a,min(a+2.6,D[q['f']]['a']+.15),lastra([(q['g'],138,(255,196,96),700)]+([(q['p'],50,(255,246,230),600)] if q['p'] else []))[0]))
+    MP=json.load(open(p+'/mappa.json')) if os.path.exists(p+'/mappa.json') else None   # versione corta: [inizio corto, inizio lungo]
+    CO=[]   # contatori: numero che cambia mentre si guarda
+    for q in (json.load(open(p+'/contatori.json')) if os.path.exists(p+'/contatori.json') else []):
+        if q['f'] in D: a=D[q['f']]['da']+q['d']; CO.append((a,a+q['dur'],a+q['dur']+q.get('resta',.9),q,{}))
     F=sorted(glob.glob(src+'/*.png')); of=max(24,int(fs)); N=int(T['durata']*of)
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(of),'-i','-','-i',p+'/audio.m4a','-c:v','libx264','-preset','slow','-crf','17','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p','-c:a','copy','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
     last=-1
     for i in range(N):
-        t=i/of; j=min(len(F)-1,int(t*fs+1e-6))
+        t=i/of; tl=t if MP is None else (lambda m:t-m[0]+m[1])([m for m in MP if m[0]<=t+1e-6][-1]); j=min(len(F)-1,int(tl*fs+1e-6))
         if j!=last: b=cv2.cvtColor(cv2.imread(F[j]),cv2.COLOR_BGR2RGB); b=cv2.resize(b,(W,H),interpolation=cv2.INTER_CUBIC) if b.shape[1]!=W else b; b=cv2.addWeighted(b,1.35,cv2.GaussianBlur(b,(0,0),1.1),-.35,0); last=j
         fr=b.copy()
         for a,e,im in K:
             if a<=t<e: k=min(1,(t-a)/.22); k=1-(1-k)**3; sopra(fr,im,250+(1-k)*22,min(k,(e-t)/.18,1))
+        for a,b_,e,q,ca in CO:
+            if a<=t<e:
+                u=min(1,(t-a)/(b_-a)); u=u*u*(3-2*u) if q.get('morbido') else u; v=q['da']+(q['a']-q['da'])*u; s=q['fmt'].format(round(v/q.get('passo',1))*q.get('passo',1))
+                if s not in ca: ca[s]=lastra([(s,138,(255,196,96),700)]+([(q['p'],50,(255,246,230),600)] if q.get('p') else []))[0]
+                sopra(fr,ca[s],250,min(1,(t-a)/.15,(e-t)/.18))
         for a,e,im in G:
             if a-.02<=t<e: k=min(1,(t-a+.02)/.12); sopra(fr,im,1290,min(1,k*1.6),.92+.08*(1-(1-k)**3))
         ff.stdin.write(fr.tobytes())

@@ -216,3 +216,55 @@ def scena(t=0,a=-6,b=6,dx=0,urto=None,scop=None,gruppi=('folla','citta','treni')
     TG.location=(P0[0]+2.2*targa*targa,P0[1]-.125-.55*math.sin(min(1,targa*1.6)*math.pi/2),Z+.60+1.5*targa*targa); TG.rotation_euler=(-.10-.5*targa,.5*targa,.35*targa)
     em.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=2.6*(1-.80*sera)
     LL.data.energy=1050*(1-.72*sera); LF.data.energy=1900*(1-.30*sera); LR.data.energy=520*(1-.62*sera); LL.data.color=(1,.74-.16*sera,.47-.17*sera)
+# ======== aggiunte: fotografo, macchinisti che saltano, polizia, fotografia e giornale sulla scrivania
+def img(nome,file,rough=.6,emit=0):
+    m,t,b=nt(nome); i=t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(QUI+'/img/'+file); t.links.new(i.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rough
+    if emit: t.links.new(i.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=emit
+    M[nome]=m; return m
+def piano_img(mt,w,h,loc,rot,par=None):
+    me=bpy.data.meshes.new('piano'); me.from_pydata([(-w/2,0,-h/2),(w/2,0,-h/2),(w/2,0,h/2),(-w/2,0,h/2)],[],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))]; me.materials.append(M[mt]); return ist(me,loc,rot,1,par)
+img('vetrofoto','crush-vetro.jpg',.25,.55); img('fotoscontro','crush-foto.jpg',.45)
+add('cuoio','soffietto',(.10,.018,.012),.6); add('mogano','mogano',(.26,.085,.030),.32,coat=.6); add('lente','lente',(.01,.012,.02),.03,coat=1); add('cartag','carta giornale',(.62,.55,.42),.9,var=.12,bscale=9); add('inch','inchiostro',(.03,.026,.022),.9); add('panno','panno nero',(.012,.012,.014),.95)
+def macchina(par,vetro=True):   # a soffietto su treppiede, guarda +y, piedi a z=0, centro ottico z=.150
+    k=Mk(); [k.asta((.006*math.cos(a),.006*math.sin(a),.112),(.055*math.cos(a),.055*math.sin(a),0),.0042,'mogano',6) for a in(1.57,3.67,5.76)]; k.box((0,.0,.114),(.050,.105,.007),'mogano')
+    for y,w,h in((-.040,.082,.070),(.046,.056,.052)): [k.box((s*w/2,y,.153),(.007,.010,h),'mogano') for s in(1,-1)]; [k.box((0,y,.153+s*h/2),(w+.007,.010,.007),'mogano') for s in(1,-1)]
+    for i in range(9): f=i/8; w=.074-.022*f; h=.062-.014*f; k.box((0,-.034+.074*f,.153),(w,.0062,h),'cuoio' if i%2 else 'panno')
+    k.box((0,.046,.153),(.050,.006,.046),'mogano'); k.cil(.016,.024,'brass',(0,.048,.153),(-math.pi/2,0,0),20); k.cil(.0125,.002,'lente',(0,.0715,.153),(-math.pi/2,0,0),20); [k.palla((s*.045,-.040,.128),.004,'brass',n=8) for s in(1,-1)]
+    o=k.obj('macchina',par,bev=.0006); v=piano_img('vetrofoto',.074,.062,(0,-.0462,.153),(0,0,0),par) if vetro else None; return o,v
+FTX,FTY=-.62,-1.02; FT_=emp('fotografo'); FT_.location=(FTX,FTY,float(hh(FTX,FTY))); k=Mk(); k.box((0,-.06,.035),(.34,.36,.016),'plank'); [k.box((-.15+.05*i,-.06,.0435),(.046,.36,.003),'mogano' if i%3==0 else 'plank') for i in range(7)]; [k.asta((x,y,-.03),(x,y,.035),.009,'plank') for x in(-.15,.15) for y in(-.22,.10)]; k.obj('pedana',FT_)
+MCH=emp('gruppo macchina'); MCH.parent=FT_; MCH.location=(0,.02,.045); macchina(MCH); UOM=emp('uomo'); UOM.parent=FT_; UOM.location=(.062,-.115,.045); k=Mk(); k.lat([(1e-4,0),(.027,0),(.030,.03),(.026,.095),(.013,.114),(1e-4,.115)],'dark',n=18); k.box((0,0,.055),(.056,.046,.010),'cream'); k.palla((0,0,.139),.023,'skin',n=16); k.lat([(1e-4,0),(.033,0),(.034,.004),(.020,.006),(.020,.020),(.015,.027),(1e-4,.028)],'cream',(0,0,.153),(-.12,0,0),18); k.lat([(.0205,.007),(.0205,.012)],'red',(0,0,.153),(-.12,0,0),18); k.palla((0,.0225,.137),.0045,'skin',n=8); k.box((0,.0205,.1295),(.017,.006,.004),'dark'); [k.palla((s*.0085,.0205,.1425),.0024,'dark',n=8) for s in(1,-1)]; k.asta((-.022,0,.100),(-.058,.055,.128),.0065,'dark',8); k.palla((-.060,.058,.130),.0075,'skin',n=8); k.asta((.022,0,.100),(.034,.008,.050),.0065,'dark',8); k.obj('corpo fotografo',UOM)
+grp('foto',*[o for o in tutti(FT_) if o not in tutti(UOM)]); grp('uomo',*tutti(UOM))
+# macchina a terra con il bullone
+TER=emp('macchina a terra'); TER.location=(1.70,-1.02,.030); TER.rotation_euler=(1.42,.25,.7); macchina(TER,False); grp('fototerra',*tutti(TER)); k=Mk(); k.cil(.011,.009,'acciaioc',(0,0,0),n=6); k.cil(.0055,.050,'acciaioc',(0,0,-.048),n=12); [k.lat([(.0055,0),(.0064,.0012),(.0055,.0024)],'acciaioc',(0,0,-.047+.0030*i),n=12) for i in range(9)]; BM=k.mesh('bullone'); BUL=ist(BM,(1.60,-1.09,.034),(1.45,0,.9),2.0); [setattr(o,'hide_render',True) for o in COL.objects if o.name.startswith('ciuffo') and (o.location.x-1.60)**2+(o.location.y+1.12)**2<.045]; grp('fototerra',BUL)
+# macchinisti che saltano, polizia, folla che spinge
+SAL=[ist(OPER[i],(0,0,0)) for i in range(4)]; grp('salto',*SAL)
+AV=[]; 
+for i in range(130): x,y=RM_.normal(0,1.5),.52+.62*RM_.random(); o=ist(OM[int(RM_.integers(0,len(OM)))],(x,y,float(hh(x,y))),(0,0,-1.57+RM_.uniform(-.4,.4)),RM_.uniform(.92,1.05)); AV.append((o,x,y,RM_.uniform(0,6))); grp('avanti',o)
+add('poliz','divisa',(.015,.035,.11),.55); PLM=omesh('poliz',0,None,0); k=Mk(); [k.asta((0,s*.022,.10),(.050,s*.034,.112),.0065,'poliz',6) for s in(1,-1)]; k.lat([(1e-4,0),(.025,0),(.024,.012),(.021,.030),(.010,.040),(1e-4,.041)],'poliz',(0,0,.150),n=14); k.palla((.022,0,.090),.005,'gold',n=8); PLA=k.mesh('braccia polizia'); PL=[]
+for i in range(6): e=emp('agente'); ist(PLM,par=e); ist(PLA,par=e); PL.append((e,-.95+.38*i)); grp('avanti',*tutti(e))
+# scrivania: fotografia stampata e giornale
+N0=(-3.9,-6.35); DSK=emp('scrivania'); DSK.location=(N0[0],N0[1],Z+.012); FO=piano_img('fotoscontro',1.42,1.09,(0,0,.022),(-math.pi/2,0,.10),DSK); box_=Mk().box((0,0,0),(1.42,1.09,.012),'cream').obj('cartoncino',DSK,(0,0,.014),(0,0,.10)); grp('stampa',*tutti(DSK)); 
+GI=emp('giornale'); GI.location=(N0[0],N0[1],Z+.010); k=Mk(); k.box((0,0,0),(1.9,2.5,.010),'cartag'); k.box((0,.02,.0055),(.012,2.3,.002),'inch') if False else None
+def riga_(x0,x1,y,h=.016): k.box(((x0+x1)/2,y,.0056),(x1-x0,h,.0012),'inch')
+k.box((0,1.00,.0056),(1.72,.010,.0012),'inch'); k.box((0,1.03,.0056),(1.72,.004,.0012),'inch')
+for c in(-.86,.30):
+    for i in range(44): riga_(c,c+(.54 if (i*7)%5 else .36),.92-.047*i)
+for i in range(6): riga_(-.24,.22,.92-.047*i)
+for i in range(12): riga_(-.24,.22,-.55-.047*i)
+[k.box((s*.262,.06,.0056),(.006,1.08,.0012),'inch') for s in(1,-1)]; [k.box((0,.06+s*.54,.0056),(.53,.006,.0012),'inch') for s in(1,-1)]; k.obj('foglio giornale',GI)
+def gt(s,sz,x,y,mt='inch'): return tx_(s,sz,(x,y,.0062),(0,0,0),mt,.0006,GI)
+gt('THE DAILY NEWS',.20,0,1.12); gt('NOTICE',.115,0,.50)
+for i,s in enumerate(('Having gotten all','the loose screws','and other hardware','out of my head,','am now ready for','all photographic','business.')): gt(s,.0545,0,.36-.082*i)
+gt('J. C. DEANE',.062,0,-.27); gt('Photographer · Waco',.040,0,-.35); grp('giornale',*tutti(GI)); BG=ist(BM,(N0[0]+.36,N0[1]-.42,Z+.040),(math.pi/2,0,.5),3.1); grp('giornale',BG)
+LG=area('luce scrivania',(N0[0]-1.9,N0[1]-.6,Z+2.6),(N0[0],N0[1],Z),.8,75,(1,.84,.64)); LG.visible_glossy=False; grp('stampa',LG); grp('giornale',LG)
+_scena=scena
+def scena(salto=None,spinta=None,ondeggia=1,**s):
+    _scena(**s); t=s.get('t',0); g=s.get('gruppi',())
+    if 'giornale' in g or 'stampa' in g: LG.hide_render=False
+    UOM.rotation_euler=(.04*math.sin(t*2.1)*ondeggia,0,.05*math.sin(t*1.3)*ondeggia)
+    if salto is not None:
+        for i,o in enumerate(SAL):
+            v=1 if i<2 else -1; q=max(0,salto-.10-.28*(i%2)); x0,sd=(s['a'] if v>0 else s['b']),(-1 if i%2==0 else 1); z=.20+.50*q-.98*q*q; f=min(q,.86); y=sd*(.17+.62*f); o.location=(x0-v*(.93+0*q)+v*.10*f,y,max(.012,.20+.50*f-.98*f*f)); o.rotation_euler=(0 if q<.86 else 0,(.5*math.sin(min(1,q/.86)*math.pi)),0 if v>0 else math.pi); o.hide_render=o.hide_render or q<=0
+    if spinta is not None:
+        for o,x,y,f in AV: d=.10*math.sin(t*2.0+x*1.7)+.03*math.sin(t*5+f); o.location=(x,y-.10+d,float(hh(x,y))+.012*abs(math.sin(t*6+f))); o.rotation_euler.x=.10*math.sin(t*3+f)
+        for i,(e,x) in enumerate(PL): e.location=(x+.05*math.sin(t*1.7+i),.33+.10*math.sin(t*2.0+x*1.7)-.03,.012); e.rotation_euler=(0,.16+.10*math.sin(t*2.0+x*1.7),math.pi/2)
