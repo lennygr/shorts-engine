@@ -45,7 +45,8 @@ if __name__=='__main__':
     for q in (json.load(open(p+'/contatori.json')) if os.path.exists(p+'/contatori.json') else []):
         if q['f'] in D: a=D[q['f']]['da']+q['d']; CO.append((a,a+q['dur'],a+q['dur']+q.get('resta',.9),q,{}))
     F=sorted(glob.glob(src+'/*.png')); of=max(24,int(fs)); N=int(T['durata']*of)
-    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(of),'-i','-','-i',p+'/audio.m4a','-c:v','libx264','-preset','slow','-crf','17','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p','-c:a','copy','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
+    _mb=str(int(min(10e6,85e6*8/json.load(open(p+'/tempi.json'))['durata'])))   # GitHub rifiuta file oltre 100 MB
+    ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(of),'-i','-','-i',p+'/audio.m4a','-c:v','libx264','-preset','slow','-crf','17','-maxrate',_mb,'-bufsize',_mb,'-pix_fmt','yuv420p','-c:a','copy','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
     last=-1
     for i in range(N):
         t=i/of; tl=t if MP is None else (lambda m:t-m[0]+m[1])([m for m in MP if m[0]<=t+1e-6][-1]); j=min(len(F)-1,int(tl*fs+1e-6))
