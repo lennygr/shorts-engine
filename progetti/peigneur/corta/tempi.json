@@ -1,0 +1,47 @@
+{
+ "durata": 43.395,
+ "frasi": [
+  {
+   "id": "luce",
+   "t": "This electrician has fifty lives in his hands. And one light switch.",
+   "da": 0.1,
+   "a": 3.807
+  },
+  {
+   "id": "rumore",
+   "t": "It's 1980. Junius Gaddison is in a salt mine, thirteen hundred feet underground. And he hears a banging that shouldn't be there.",
+   "da": 4.225,
+   "a": 11.792
+  },
+  {
+   "id": "bidoni",
+   "t": "It's fuel drums. Floating. Because a river of mud is coming down the tunnel.",
+   "da": 12.392,
+   "a": 16.634
+  },
+  {
+   "id": "lago",
+   "t": "From up there. Right above the mine, there's a lake. And on that lake, an oil rig. Less than an hour ago, it tipped over.",
+   "da": 16.975,
+   "a": 23.53
+  },
+  {
+   "id": "switch",
+   "t": "So Gaddison grabs the power switch. Off. On. Off. On. Off. On. Three flashes. Down here, that means one thing: get out.",
+   "da": 24.017,
+   "a": 31.286
+  },
+  {
+   "id": "vortice",
+   "t": "Up top, the lake is spinning. It swallows the rig. Eleven barges. A tugboat. Sixty-five acres of land.",
+   "da": 31.725,
+   "a": 38.32
+  },
+  {
+   "id": "fine",
+   "t": "An entire lake fell on that mine. And it didn't get a single one of them.",
+   "da": 38.683,
+   "a": 42.382
+  }
+ ]
+}

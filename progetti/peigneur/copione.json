@@ -1,0 +1,87 @@
+{
+ "titolo": "One Light Switch, Fifty Lives",
+ "voce": "af_bella",
+ "velocita": 1.1,
+ "pronuncia": {},
+ "frasi": [
+  {
+   "id": "luce",
+   "t": "This electrician has fifty lives in his hands. And one light switch.",
+   "p": 0.4
+  },
+  {
+   "id": "rumore",
+   "t": "It's 1980. Junius Gaddison is in a salt mine, thirteen hundred feet underground. And he hears a banging that shouldn't be there.",
+   "p": 0.6
+  },
+  {
+   "id": "bidoni",
+   "t": "It's fuel drums. Floating. Because a river of mud is coming down the tunnel.",
+   "p": 0.35
+  },
+  {
+   "id": "dove",
+   "t": "But there's no river down here. So where is it coming from?",
+   "p": 0.3
+  },
+  {
+   "id": "lago",
+   "t": "From up there. Right above the mine, there's a lake. And on that lake, an oil rig. Less than an hour ago, it tipped over.",
+   "p": 0.5
+  },
+  {
+   "id": "avviso",
+   "t": "And there's no record of anyone warning the mine.",
+   "p": 0.65
+  },
+  {
+   "id": "switch",
+   "t": "So Gaddison grabs the power switch. Off. On. Off. On. Off. On. Three flashes. Down here, that means one thing: get out.",
+   "p": 0.45
+  },
+  {
+   "id": "quattro",
+   "t": "But four men are working beyond the lights. They can't see it. So another man takes a truck, and drives deeper in.",
+   "p": 0.4
+  },
+  {
+   "id": "vortice",
+   "t": "Up top, the lake is spinning. It swallows the rig. Eleven barges. A tugboat. Sixty-five acres of land.",
+   "p": 0.35
+  },
+  {
+   "id": "cascata",
+   "t": "Even the canal turns around, and becomes the tallest waterfall in Louisiana.",
+   "p": 0.4
+  },
+  {
+   "id": "attesa",
+   "t": "And down below, Gaddison and eight others are standing in the water. Waiting for an elevator.",
+   "p": 0.7
+  },
+  {
+   "id": "gabbia",
+   "t": "It comes. Then it goes back down. Again. And again. And again.",
+   "p": 0.5
+  },
+  {
+   "id": "nove",
+   "t": "Nine o'clock. Fifty-one people were down there this morning. And fifty-one came out.",
+   "p": 0.6
+  },
+  {
+   "id": "fine",
+   "t": "An entire lake fell on that mine. And it didn't get a single one of them.",
+   "p": 1.0
+  }
+ ],
+ "corta": [
+  "luce",
+  "rumore",
+  "bidoni",
+  "lago",
+  "switch",
+  "vortice",
+  "fine"
+ ]
+}

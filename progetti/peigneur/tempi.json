@@ -1,0 +1,89 @@
+{
+ "durata": 76.086,
+ "frasi": [
+  {
+   "id": "luce",
+   "t": "This electrician has fifty lives in his hands. And one light switch.",
+   "da": 0.1,
+   "a": 3.807
+  },
+  {
+   "id": "rumore",
+   "t": "It's 1980. Junius Gaddison is in a salt mine, thirteen hundred feet underground. And he hears a banging that shouldn't be there.",
+   "da": 4.207,
+   "a": 11.774
+  },
+  {
+   "id": "bidoni",
+   "t": "It's fuel drums. Floating. Because a river of mud is coming down the tunnel.",
+   "da": 12.374,
+   "a": 16.616
+  },
+  {
+   "id": "dove",
+   "t": "But there's no river down here. So where is it coming from?",
+   "da": 16.966,
+   "a": 19.775
+  },
+  {
+   "id": "lago",
+   "t": "From up there. Right above the mine, there's a lake. And on that lake, an oil rig. Less than an hour ago, it tipped over.",
+   "da": 20.075,
+   "a": 26.63
+  },
+  {
+   "id": "avviso",
+   "t": "And there's no record of anyone warning the mine.",
+   "da": 27.13,
+   "a": 29.347
+  },
+  {
+   "id": "switch",
+   "t": "So Gaddison grabs the power switch. Off. On. Off. On. Off. On. Three flashes. Down here, that means one thing: get out.",
+   "da": 29.997,
+   "a": 37.266
+  },
+  {
+   "id": "quattro",
+   "t": "But four men are working beyond the lights. They can't see it. So another man takes a truck, and drives deeper in.",
+   "da": 37.716,
+   "a": 43.976
+  },
+  {
+   "id": "vortice",
+   "t": "Up top, the lake is spinning. It swallows the rig. Eleven barges. A tugboat. Sixty-five acres of land.",
+   "da": 44.376,
+   "a": 50.971
+  },
+  {
+   "id": "cascata",
+   "t": "Even the canal turns around, and becomes the tallest waterfall in Louisiana.",
+   "da": 51.321,
+   "a": 55.547
+  },
+  {
+   "id": "attesa",
+   "t": "And down below, Gaddison and eight others are standing in the water. Waiting for an elevator.",
+   "da": 55.947,
+   "a": 61.045
+  },
+  {
+   "id": "gabbia",
+   "t": "It comes. Then it goes back down. Again. And again. And again.",
+   "da": 61.745,
+   "a": 65.433
+  },
+  {
+   "id": "nove",
+   "t": "Nine o'clock. Fifty-one people were down there this morning. And fifty-one came out.",
+   "da": 65.933,
+   "a": 70.787
+  },
+  {
+   "id": "fine",
+   "t": "An entire lake fell on that mine. And it didn't get a single one of them.",
+   "da": 71.387,
+   "a": 75.086
+  }
+ ]
+}
