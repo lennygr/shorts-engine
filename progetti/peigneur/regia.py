@@ -28,7 +28,7 @@ inq(A('bidoni'),G((-.75,-.62,.30),(-.95,-.60,.28),(-2.7,.15,.16),(-2.7,.10,.14),
 inq(A('bidoni',1.38),G((-1.25,-.78,.42),(-1.00,-.72,.34),(-1.85,.2,.13),(-1.55,.2,.13),28,((-1.7,-.1,.1),(-1.4,-.1,.1)),.0042),lambda u,s:dict(t=s+1.4,fango=(-1.05+.55*s,.13),bid=.15,gruppi=('galleria','fango','bidoni'),**BUIO))
 inq(A('bidoni',2.15),G((1.7,-.30,.72),(1.95,-.25,.62),(-2.4,.05,.10),(-2.2,.05,.12),23,((-1.2,0,.1),(.2,0,.1)),.0050),lambda u,s:dict(t=s+2.2,fango=(-1.5+1.05*s,.16),bid=.10,gruppi=('galleria','fango','bidoni'),**BUIO))
 # dove
-inq(A('dove'),G((1.25,-.46,.28),(1.12,-.36,.25),(.55,.14,.345),(.55,.14,.38),33,(.60,.12,.34),.0032),lambda u,s:dict(t=s,gad=dict(p=(.55,.12),r=-.75,testa=-.9*(1-sm((s-.3)*2)),su=.75*sm((s-1.0)*1.6),bd=.1,bs=.1),fango=(-.55+.10*s,.15),bid=0,gruppi=GA+('fango','bidoni'),**BUIO))
+inq(A('dove'),G((1.25,-.46,.28),(1.12,-.36,.25),(.55,.14,.345),(.55,.14,.38),33,(.60,.12,.34),.0032),lambda u,s:dict(t=s,gad=dict(p=(.55,.12),r=-.75,testa=-.9*(1-sm((s-.3)*2)),su=.42*sm((s-1.0)*1.6),bd=.1,bs=.1),fango=(-.55+.10*s,.15),bid=0,gruppi=GA+('fango','bidoni'),**BUIO))
 salita=lambda u:sm(u)
 inq(A('dove',1.66),Z((.25,-1.75,1.30),(.05,-2.6,3.55),(.15,-.3,1.45),(.0,-.3,3.95),26,((0,-.48,1.3),(0,-.48,3.9)),.006,lin=True),lambda u,s:dict(t=s,sez=(0,0),gruppi=SE,luce=.35+.4*u))
 # lago
@@ -37,11 +37,11 @@ inq(A('lago',2.60),L((-2.7,-2.75,.50),(-2.0,-2.85,.58),(.1,-.7,.62),(.1,-.7,.68)
 def caduta(s): x=max(0,(s-.15)/1.35); return min(1,x**2.6)
 inq(A('lago',4.55),L((2.55,-2.75,.40),(2.45,-2.65,.50),(.1,-1.20,.62),(.1,-1.55,.34),23,(.1,-1.3,.4),.0055),lambda u,s:dict(t=s+2,rig=caduta(s),spruzzo=(.16,-2.15,0,s-1.30,1.0),vort=None,gruppi=LA+('piattaforma','chiatte','spruzzi'),chi=lambda i:[(1.15,-.95,1.5),(-.95,-1.0,1.65)][i] if i<2 else None))
 # nessun avviso
-inq(A('avviso'),C((-.15,-8.0,1.15),(-.55,-7.45,.85),(-1.45,-5.65,.05),(-1.5,-5.6,.08),31,(-1.45,-5.9,.1),.0075),lambda u,s:dict(t=s,gruppi=('telefono',),luce=.40,ambiente=.55))
+inq(A('avviso'),C((-.15,-8.0,1.15),(-.55,-7.45,.85),(-1.45,-5.65,-.22),(-1.5,-5.6,-.16),31,(-1.45,-5.9,.1),.0075),lambda u,s:dict(t=s,gruppi=('telefono',),luce=.40,ambiente=.55))
 # interruttore
 inq(A('switch'),G((1.48,-.30,.40),(1.15,.05,.34),(.10,.40,.28),(.50,.70,.27),25,((.0,.3,.3),(.52,.70,.28)),.0040),lambda u,s:dict(t=s,gad=dict(p=mix((-.55,.10),QP,sm(s/1.15)),r=.55+.65*sm((s-.7)*2),testa=0,bd=.4+1.95*sm((s-.9)*2.2),bs=.4,passo=1-sm((s-.75)*3)),fango=(-1.1+.25*s,.14),bid=0,gruppi=GA+('fango','bidoni'),**BUIO))
 inq(A('switch',2.12),Z((-.55,-2.75,1.45),(-.35,-2.45,1.25),(.12,-.3,.98),(.12,-.3,.92),27,(.1,-.4,.8),.0055),lambda u,s:dict(t=s,sez=(0,0),liv=(1,1,1 if acceso(s+2.12-.08) else 0),gruppi=SE,luce=.30,ambiente=.5))
-inq(A('switch',4.20),G((.98,.36,.37),(.94,.40,.35),(.55,.78,.27),(.55,.78,.275),33,(.53,.74,.29),.0022),lambda u,s:dict(t=s,gad=dict(p=QP,r=1.2,testa=-.2-1.6*sm((s-.35)*3),bd=2.35,bs=.3),leva=1,gruppi=GA,**BUIO))
+inq(A('switch',4.20),G((.98,.36,.37),(.94,.40,.35),(.55,.78,.27),(.55,.78,.275),33,(.53,.74,.29),.0022),lambda u,s:dict(t=s,gad=dict(p=QP,r=1.2,testa=-.2-1.6*sm((s-.45)*3),bd=1.15+1.20*sm(s/.28),bs=.3),leva=sm(s/.28),gruppi=GA,**BUIO))
 inq(A('switch',5.38),Z((-.55,-1.50,.74),(.10,-1.45,.72),(-.10,-.2,.64),(.55,-.2,.64),27,((-.3,-.25,.6),(.6,-.25,.6)),.0038),lambda u,s:dict(t=s,sez=(0,0),corri=.35+s*1.5,gruppi=SE,luce=.35,ambiente=.5,gpos=.52+.10))
 # quattro uomini
 inq(A('quattro'),G((-3.15,-1.10,.50),(-3.35,-1.02,.46),(-4.6,.25,.27),(-4.55,.25,.28),27,(-4.45,.1,.3),.0045),lambda u,s:dict(t=s,quattro=1,lampade=lambda i:0,gruppi=('galleria','quattro'),luce=.09,ambiente=.42,lampc=1))
@@ -63,7 +63,7 @@ inq(A('cascata'),L((2.45,-2.0,.88),(2.15,-1.9,.80),(4.35,-1.05,.05),(3.9,-1.05,.
 inq(A('cascata',1.72),L((1.15,-2.05,-.62),(1.35,-1.75,-.20),(3.60,-1.15,-.50),(3.70,-1.15,-.42),25,(3.6,-1.1,-.4),.0070),lambda u,s:dict(t=s+2,lv=-1.08,crat=(1.95,-1.1,2.15,1.22,.80),vort=(1.6,-.9,1.2,.05,s*2.5),pesca=lambda i:4.75+.45*i+.03*math.sin(s*2+i) if i<2 else 9,nebbia=(3.35,-1.1,-1.2,.35,.07),gruppi=LA+('cascata','nebbia','pesca')))
 # attesa
 inq(A('attesa'),Z((.4,-4.9,3.6),(.25,-3.3,2.0),(0,-.1,2.5),(.15,-.3,1.35),28,((0,-.5,2.5),(.1,-.4,1.3)),.0075),lambda u,s:dict(t=s,sez=(1,1),acq=(0,.14+.03*s,.80),gruppi=SE+('voragine','acquasez'),luce=.55,gpos=3.4-.35*s))
-AT=dict(gad=dict(p=(2.28,.55),r=-.35,testa=.0,bd=.1,bs=.2),otto=1)
+AT=dict(gad=dict(p=(2.10,-.30),r=.5,testa=.0,bd=.1,bs=.2),otto=1)
 inq(A('attesa',1.10),G((2.72,-.60,.46),(2.60,-.50,.43),(1.50,.10,.28),(1.45,.10,.29),25,(1.95,0,.33),.0042),lambda u,s:dict(t=s,fango=(4.4,.018+.005*s),bid=-9,gruppi=GA+('fango','otto'),**AT,**BUIO))
 inq(A('attesa',3.72),G((1.35,-.62,.56),(1.62,-.50,.52),(2.95,.0,.55),(2.95,.0,.58),27,(2.9,0,.6),.0042),lambda u,s:dict(t=s+2.6,fango=(4.4,.032+.007*s),bid=-9,gruppi=GA+('fango','otto'),**AT,**BUIO))
 # gabbia

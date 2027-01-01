@@ -196,7 +196,7 @@ BDM=[bidone(c) for c in('bluc','rossoc','gialloc','ruggine')]; BID=[grp('bidoni'
 # elettricista e gli altri otto; quattro uomini oltre le luci; camion
 GAD=uomo('elettricista','tuta','camicia','casco',None,True,1.6); GAD['e'].scale=(2.05,)*3; grp('gad',*tutti(GAD['e']))
 COLR=[('plank','ocra','cascog'),('dark','rossoc','casco'),('tuta','bluc','cascog'),('grigioc','ros','cascor'),('dark','verdel','casco'),('plank','azz','cascog'),('tuta','cream','casco'),('grigioc','ocra','cascog')]
-OTTO=[uomo('minatore',a,b,c,GAL,False,0) for a,b,c in COLR]; OTP=[(1.95,.34,-.5),(1.62,.10,-.2),(2.10,-.30,.5),(1.70,-.42,.3),(1.28,.38,-.4),(1.30,-.12,.1),(2.30,.06,0),(1.02,-.48,.3)]
+OTTO=[uomo('minatore',a,b,c,GAL,False,0) for a,b,c in COLR]; OTP=[(1.95,.34,-.5),(1.62,.10,-.2),(2.28,.55,-.35),(1.70,-.42,.3),(1.28,.38,-.4),(1.30,-.12,.1),(2.30,.06,0),(1.02,-.48,.3)]
 for u_ in OTTO: u_['e'].scale=(2.05,)*3; grp('otto',*tutti(u_['e']))
 QUA=[uomo('uomo lontano',a,b,c,GAL,False,2.2) for a,b,c in COLR[2:6]]; QUP=[(-4.62,.38,-1.9),(-4.20,.62,-2.5),(-4.95,-.05,-.3),(-4.02,.12,2.7)]
 for u_ in QUA: u_['e'].scale=(2.05,)*3; grp('quattro',*tutti(u_['e']))
